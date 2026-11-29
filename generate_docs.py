@@ -1,24 +1,25 @@
 import docx
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
-from docx.oxml import parse_xml, OxmlElement
-from docx.oxml.ns import nsdecls, qn
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
 import os
 
 doc = docx.Document()
 
-# ── PAGE SETUP (Standard A4, 0.7in margins for crisp 5-page layout) ─────────
+# ── PAGE SETUP (Standard A4, 0.65in margins for a precise, elegant 5-page layout) ──
 for section in doc.sections:
-    section.top_margin = Inches(0.7)
-    section.bottom_margin = Inches(0.7)
-    section.left_margin = Inches(0.7)
-    section.right_margin = Inches(0.7)
+    section.top_margin = Inches(0.65)
+    section.bottom_margin = Inches(0.65)
+    section.left_margin = Inches(0.65)
+    section.right_margin = Inches(0.65)
 
 # ── OFFICIAL MONOCHROME STYLING (Strict Black, No Color) ────────────────────
 COLOR_BLACK = RGBColor(0, 0, 0)
 SHD_LIGHT_GRAY = "F3F4F6"
-BORDER_GRAY = "D1D5DB"
+BORDER_DARK = "4B5563"
+BORDER_LIGHT = "D1D5DB"
 
 def set_run_font(run, font_name="Tahoma", size_pt=12, bold=False, italic=False, color=COLOR_BLACK):
     run.font.name = font_name
@@ -27,7 +28,7 @@ def set_run_font(run, font_name="Tahoma", size_pt=12, bold=False, italic=False, 
     run.italic = italic
     run.font.color.rgb = color
 
-def add_p(doc, text="", align=WD_ALIGN_PARAGRAPH.LEFT, size=12, bold=False, italic=False, space_after=4, space_before=0, line_spacing=1.15):
+def add_p(doc, text="", align=WD_ALIGN_PARAGRAPH.LEFT, size=12, bold=False, italic=False, space_after=3, space_before=0, line_spacing=1.15):
     p = doc.add_paragraph()
     p.alignment = align
     p.paragraph_format.space_after = Pt(space_after)
@@ -38,40 +39,40 @@ def add_p(doc, text="", align=WD_ALIGN_PARAGRAPH.LEFT, size=12, bold=False, ital
         set_run_font(run, "Tahoma", size, bold, italic, COLOR_BLACK)
     return p
 
-def add_heading_1(doc, text, space_before=10, space_after=4):
+def add_heading_1(doc, text, space_before=8, space_after=3):
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(space_before)
     p.paragraph_format.space_after = Pt(space_after)
     p.paragraph_format.keep_with_next = True
     run = p.add_run(text)
-    set_run_font(run, "Tahoma", 14, bold=True, color=COLOR_BLACK)
+    set_run_font(run, "Tahoma", 13, bold=True, color=COLOR_BLACK)
     return p
 
-def add_heading_2(doc, text, space_before=8, space_after=3):
+def add_heading_2(doc, text, space_before=6, space_after=2):
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(space_before)
     p.paragraph_format.space_after = Pt(space_after)
     p.paragraph_format.keep_with_next = True
     run = p.add_run(text)
-    set_run_font(run, "Tahoma", 12, bold=True, color=COLOR_BLACK)
+    set_run_font(run, "Tahoma", 11, bold=True, color=COLOR_BLACK)
     return p
 
-def add_bullet(doc, bold_prefix, text, space_after=3):
+def add_bullet(doc, bold_prefix, text, space_after=2):
     p = doc.add_paragraph(style='List Bullet')
     p.paragraph_format.space_after = Pt(space_after)
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.line_spacing = 1.15
     run1 = p.add_run(bold_prefix)
-    set_run_font(run1, "Tahoma", 12, bold=True, color=COLOR_BLACK)
+    set_run_font(run1, "Tahoma", 11, bold=True, color=COLOR_BLACK)
     run2 = p.add_run(text)
-    set_run_font(run2, "Tahoma", 12, bold=False, color=COLOR_BLACK)
+    set_run_font(run2, "Tahoma", 11, bold=False, color=COLOR_BLACK)
     return p
 
 def set_cell_shading(cell, color_hex):
     shading_elm = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{color_hex}"/>')
     cell._tc.get_or_add_tcPr().append(shading_elm)
 
-def set_table_borders(table, color="D1D5DB", sz="4", val="single"):
+def set_table_borders(table, color=BORDER_DARK, sz="4", val="single"):
     tblPr = table._tbl.tblPr
     tblBorders = parse_xml(
         f'<w:tblBorders {nsdecls("w")}>\n'
@@ -88,15 +89,15 @@ def set_table_borders(table, color="D1D5DB", sz="4", val="single"):
 # ════════════════════════════════════════════════════════════════════════════
 # PAGE 1: TITLE BLOCK, STUDENT METADATA & SECTION 1 – ORGANISATION
 # ════════════════════════════════════════════════════════════════════════════
-add_p(doc, "LIMKOKWING UNIVERSITY OF CREATIVE TECHNOLOGY – SIERRA LEONE", align=WD_ALIGN_PARAGRAPH.CENTER, size=13, bold=True, space_after=2)
-add_p(doc, "FACULTY OF INFORMATION AND COMMUNICATION TECHNOLOGY", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, bold=True, space_after=2)
-add_p(doc, "Semester: 05 | Academic Period: Sept 2026 – Feb 2027", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, bold=False, space_after=2)
-add_p(doc, "Professional Project Portfolio – Web Development Module (Final Submission)", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, italic=True, space_after=8)
+add_p(doc, "LIMKOKWING UNIVERSITY OF CREATIVE TECHNOLOGY – SIERRA LEONE", align=WD_ALIGN_PARAGRAPH.CENTER, size=13, bold=True, space_after=1)
+add_p(doc, "FACULTY OF INFORMATION AND COMMUNICATION TECHNOLOGY", align=WD_ALIGN_PARAGRAPH.CENTER, size=11, bold=True, space_after=1)
+add_p(doc, "Semester: 05 | Academic Period: Sept 2026 – Feb 2027", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, bold=False, space_after=1)
+add_p(doc, "Professional Project Portfolio – Web Development Module (Final Submission)", align=WD_ALIGN_PARAGRAPH.CENTER, size=10, italic=True, space_after=6)
 
 # Student Metadata Box Table (Official B&W border style)
 table_meta = doc.add_table(rows=1, cols=4)
 table_meta.alignment = WD_TABLE_ALIGNMENT.CENTER
-set_table_borders(table_meta, color="4B5563", sz="6")
+set_table_borders(table_meta, color=BORDER_DARK, sz="6")
 meta_cells = table_meta.rows[0].cells
 meta_data = [
     ("Candidate Name:", "Osman Kawusu Momoh"),
@@ -116,7 +117,7 @@ for i, (label, val) in enumerate(meta_data):
     r2 = p.add_run(val)
     set_run_font(r2, "Tahoma", 11, bold=True, color=COLOR_BLACK)
 
-doc.add_paragraph().paragraph_format.space_after = Pt(4)
+doc.add_paragraph().paragraph_format.space_after = Pt(3)
 
 # SECTION 1
 add_heading_1(doc, "Page/Section 1 – Organisation")
@@ -124,17 +125,17 @@ add_heading_1(doc, "Page/Section 1 – Organisation")
 if os.path.exists("assets/django_girls_logo.jpg"):
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_img.paragraph_format.space_after = Pt(6)
-    p_img.paragraph_format.space_before = Pt(2)
+    p_img.paragraph_format.space_after = Pt(5)
+    p_img.paragraph_format.space_before = Pt(1)
     p_img.add_run().add_picture("assets/django_girls_logo.jpg", width=Inches(2.5))
 
 add_bullet(doc, "Organisation Name: ", "Django Girls Sierra Leone (Platform Name: DjangoSpark SL).")
-add_bullet(doc, "Logo & Visual Identity: ", "The official brand mark combines the international Django Girls emblem with the national identity of Sierra Leone (SL), representing community-driven digital empowerment.")
-add_bullet(doc, "Background of the Organisation: ", "Django Girls Sierra Leone is a community non-profit organization dedicated to closing the digital gender divide in Sierra Leone's ICT ecosystem. The initiative provides free, high-impact introductory web development bootcamps and continuous peer-learning networks for young women with zero technical background.")
-add_bullet(doc, "Mission Statement: ", "To inspire, mentor, and train women across Sierra Leone to become confident digital creators and full-stack software engineers through accessible coding workshops, structured curriculum pathways, and professional industry mentorship.")
-add_bullet(doc, "Vision Statement: ", "An inclusive technology landscape in Sierra Leone where female developers are equal innovators, systems architects, and technical leaders driving digital transformation.")
-add_bullet(doc, "Services Provided: ", "Hands-on software development bootcamps, structured tutorial library with real-time completion tracking, direct one-on-one mentor matching, collaborative peer discussion forum, and an administrative analytics and reporting portal.")
-add_bullet(doc, "Target Users: ", "Female university and polytechnic students, aspiring self-taught programmers, women transitioning into tech careers, secondary school leavers, and volunteer software mentors across Sierra Leone.")
+add_bullet(doc, "Logo & Visual Identity: ", "The brand mark combines the official international Django Girls brand emblem with the national flag identity of Sierra Leone (SL), symbolizing local digital inclusion and female technological empowerment.")
+add_bullet(doc, "Background of the Organisation: ", "Django Girls Sierra Leone is a grassroots non-profit initiative established to address severe gender imbalances across Sierra Leone's software industry. The organisation organizes accessible, supportive coding bootcamps and workshops to give women and young girls their first practical launchpad into full-stack web engineering.")
+add_bullet(doc, "Mission Statement: ", "To inspire, mentor, and educate women across Sierra Leone to become confident digital creators and full-stack software engineers through accessible coding workshops, structured curriculum roadmaps, and professional industry mentorship.")
+add_bullet(doc, "Vision Statement: ", "A transformed tech ecosystem in Sierra Leone where female engineers and creators are equal architects, innovators, and technical leaders in building scalable software solutions.")
+add_bullet(doc, "Services Provided: ", "Hands-on coding bootcamps, structured tutorial library with self-paced progress tracking, direct 1-on-1 industry mentorship matching, collaborative peer discussion forum, and an administrative analytics portal.")
+add_bullet(doc, "Target Users: ", "Female university and polytechnic students, self-taught programmers, secondary school leavers, women transitioning into tech careers, and volunteer technical mentors across Sierra Leone.")
 
 # END PAGE 1
 doc.add_page_break()
@@ -149,7 +150,7 @@ add_bullet(doc, "User Needs Analysis: ", "Field research and feedback from past 
 add_bullet(doc, "Proposed Solution (DjangoSpark SL): ", "DjangoSpark SL is a dedicated web-based community and learning management system engineered to automate and scale Django Girls Sierra Leone's educational operations. Built using native PHP with dual-database architecture (PostgreSQL 17 and portable SQLite), the platform integrates authenticated member profiles, interactive tutorial tracking, event capacity reservation, structured mentor pairings, and an administrative control panel.")
 add_bullet(doc, "Target Audience: ", "Primary: Women aged 16 to 35 embarking on computer programming with zero previous experience; Secondary: Experienced software professionals acting as volunteer mentors; Tertiary: Chapter administrators tracking cohort KPIs, workshop attendance, and module completion rates.")
 
-add_heading_1(doc, "Page/Section 3 – UI/UX Design Specification", space_before=12)
+add_heading_1(doc, "Page/Section 3 – UI/UX Design Specification", space_before=10)
 
 add_bullet(doc, "Mood Board & Design Direction: ", "Modern Glassmorphism & Cyber Elegance — designed to deliver a welcoming, cutting-edge, and distraction-free visual environment that eliminates the intimidating perception of software programming.")
 add_bullet(doc, "Colour Palette: ", "The platform establishes a disciplined chromatic hierarchy documented in the official system specifications table below:")
@@ -157,7 +158,7 @@ add_bullet(doc, "Colour Palette: ", "The platform establishes a disciplined chro
 # Formal Table for Colour Palette (Black and White styling)
 table_color = doc.add_table(rows=1, cols=4)
 table_color.alignment = WD_TABLE_ALIGNMENT.CENTER
-set_table_borders(table_color, color="4B5563", sz="4")
+set_table_borders(table_color, color=BORDER_DARK, sz="4")
 hdr_cells = table_color.rows[0].cells
 hdr_titles = ["Color Role", "Color Name", "Hex Code", "Interface Application"]
 for i, title in enumerate(hdr_titles):
@@ -185,7 +186,7 @@ for row_data in color_rows:
         p.paragraph_format.space_before = Pt(2)
         p.paragraph_format.space_after = Pt(2)
         r = p.add_run(val)
-        set_run_font(r, "Tahoma", 10, bold=(i==0), color=COLOR_BLACK)
+        set_run_font(r, "Tahoma", 9, bold=(i==0), color=COLOR_BLACK)
 
 add_bullet(doc, "Typography Specification: ", "System-wide typography standardizes on Tahoma at 12pt for all body text, input controls, table records, and supporting information, satisfying academic clarity requirements. Display headers utilize bold geometric weight.")
 add_bullet(doc, "Design System & Reusable Components: ", "Includes responsive card grids, glassmorphic panels (backdrop-filter: blur(20px)), rounded interactive pills (border-radius: 50px), role indicator badges (Admin, Mentor, Member), and dynamic progress fill bars.")
@@ -213,21 +214,26 @@ add_bullet(doc, "9. Administrative Control Panel (admin.php): ", "Protected admi
 doc.add_page_break()
 
 # ════════════════════════════════════════════════════════════════════════════
-# PAGE 4: SECTION 5 – SYSTEM ARCHITECTURE & DATABASE (ERD)
+# PAGE 4: SECTION 5 – SYSTEM (ARCHITECTURE, DATABASE/ERD, NAVIGATION, WORKFLOWS)
 # ════════════════════════════════════════════════════════════════════════════
-add_heading_1(doc, "Page/Section 5 – System Architecture & Database (ERD)")
+add_heading_1(doc, "Page/Section 5 – System")
 
-add_bullet(doc, "System Architecture: ", "The platform is engineered using a robust Three-Tier Model-View-Controller (MVC) architectural design pattern:")
-add_bullet(doc, "  - Presentation Layer: ", "Semantic HTML5, responsive CSS3 (assets/style.css), glassmorphic styling, and reusable PHP header and footer partials.")
-add_bullet(doc, "  - Application & Security Layer: ", "Pure PHP 8.2 backend with session-based role authorization guards (requireLogin(), requireAdmin()), input sanitization, and parameterized SQL queries to eliminate SQL injection vulnerabilities.")
-add_bullet(doc, "  - Data Access Layer: ", "PHP Data Objects (PDO) architecture with dual-driver support for enterprise PostgreSQL 17 and portable SQLite (data/users.db).")
+# SUB-SECTION 1: SYSTEM ARCHITECTURE
+add_heading_2(doc, "1. System Architecture")
+add_bullet(doc, "Three-Tier Client-Server Architecture: ", "The system follows a standard Three-Tier architecture ensuring separation of concerns, scalability, and robust security:")
+add_bullet(doc, "  - Presentation Tier (Client Layer): ", "Structured with semantic HTML5 and styled with modern responsive CSS3 (assets/style.css) featuring glassmorphism (backdrop-filter: blur(20px)). Utilizes responsive layouts across mobile, tablet, and desktop devices without external CSS dependencies.")
+add_bullet(doc, "  - Application Logic & Security Tier (Server Layer): ", "Built using native PHP 8.2. Manages session authentication (config/session.php), role-based access control (RBAC), Bcrypt password encryption (cost 10), and strict parameterized SQL statements to eliminate SQL injection and XSS vulnerabilities.")
+add_bullet(doc, "  - Data Persistence Tier (Database Layer): ", "Leverages PHP Data Objects (PDO) with automatic failover between enterprise PostgreSQL 17 (primary database 'Django_Spark_SL' on port 5432) and portable embedded SQLite ('data/users.db'), guaranteeing 100% operational portability.")
 
-add_bullet(doc, "Database Schema & Entity-Relationship Model: ", "8 fully normalized relational tables enforcing referential integrity and foreign key cascades:")
+# SUB-SECTION 2: DATABASE / ERD
+add_heading_2(doc, "2. Database / ERD (Entity-Relationship Model)")
+add_bullet(doc, "Relational Schema Design: ", "The database is normalized to Third Normal Form (3NF) across 8 core relational entities, maintaining foreign key integrity and cascade constraints:")
+add_bullet(doc, "  - Entity Relationships: ", "users(1) ── (N) event_registrations (N) ── (1) events [Many-to-Many RSVP pairing]; users(1) ── (N) user_progress (N) ── (1) resources [Many-to-Many progress tracker]; users(1) ── (N) forum_topics (1) ── (N) forum_replies [Hierarchical discussion threads]; users(1) ── (N) mentorship_requests [Pairing member_id and mentor_id].")
 
-# Database Schema Table (Official Black and White styling)
+# Database Schema Summary Table
 table_db = doc.add_table(rows=1, cols=3)
 table_db.alignment = WD_TABLE_ALIGNMENT.CENTER
-set_table_borders(table_db, color="4B5563", sz="4")
+set_table_borders(table_db, color=BORDER_DARK, sz="4")
 hdr_db = table_db.rows[0].cells
 for i, title in enumerate(["Table Name", "Primary Attributes", "Relationships & Purpose"]):
     set_cell_shading(hdr_db[i], SHD_LIGHT_GRAY)
@@ -251,13 +257,27 @@ for row_data in db_schema:
     row_cells = table_db.add_row().cells
     for i, val in enumerate(row_data):
         p = row_cells[i].paragraphs[0]
-        p.paragraph_format.space_before = Pt(2)
-        p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.space_before = Pt(1)
+        p.paragraph_format.space_after = Pt(1)
         r = p.add_run(val)
-        set_run_font(r, "Tahoma", 9, bold=(i==0), color=COLOR_BLACK)
+        set_run_font(r, "Tahoma", 8, bold=(i==0), color=COLOR_BLACK)
 
-add_bullet(doc, "Navigation Structure: ", "Role-based contextual navigation. Public visitors access Home, Events, Resources, Community, and Sign Up/Login. Authenticated Members access Dashboard, Enrolled Events, Mentorship, and Profile. Mentors access incoming mentorship inquiries. Administrators access the complete Administrative Control Panel.")
-add_bullet(doc, "Main System Workflows: ", "(1) User Onboarding and Bcrypt Authentication; (2) Event Registration & Seat Capacity Tracking; (3) Interactive Tutorial Completion & Dashboard Progress Calculation; (4) Mentorship Inquiries Lifecycle (Pending, Accepted, Completed); (5) Administrative Analytics, Role Management, and Reporting.")
+# SUB-SECTION 3: NAVIGATION STRUCTURE
+add_heading_2(doc, "3. Navigation Structure")
+add_bullet(doc, "Role-Based Navigation Flow: ", "The platform enforces dynamic, state-aware navigation structured by user privileges:")
+add_bullet(doc, "  - Public (Guest): ", "Home (index.php) -> Events (events.php) -> Resources (resources.php) -> Community (community.php) -> Sign Up (signup.php) / Login (login.php).")
+add_bullet(doc, "  - Authenticated Member: ", "Dashboard (dashboard.php) -> My Events / RSVP -> Learning Progress -> Community & Forum -> 1-on-1 Mentorship (mentorship.php) -> Profile & Avatar Upload (profile.php) -> Logout.")
+add_bullet(doc, "  - Technical Mentor: ", "Full Member Routes + Mentorship Inquiries Queue (Accept/Decline/Conclude mentorship pairings).")
+add_bullet(doc, "  - System Administrator: ", "Full Member Routes + Administrative Control Panel (admin.php): User Role Management, Event Publishing, Resource Management, Printable Audit Reports.")
+
+# SUB-SECTION 4: MAIN WORKFLOWS
+add_heading_2(doc, "4. Main Workflows")
+add_bullet(doc, "Core Operational Workflows: ", "The platform automates five key end-to-end workflows:")
+add_bullet(doc, "  - 1. User Registration & Auth: ", "User inputs data -> Client/Server validation -> Password hashed via Bcrypt -> Inserted into users -> Redirects to login.php. On login, credentials verified, session regenerated (session_regenerate_id(true)), and user routed to Dashboard/Admin.")
+add_bullet(doc, "  - 2. Event RSVP & Capacity: ", "Member views workshop -> System checks seat capacity (COUNT < capacity) -> Member clicks RSVP -> Inserted into event_registrations -> Remaining capacity decrement dynamically reflected.")
+add_bullet(doc, "  - 3. Self-Paced Learning Progress: ", "Member reads module -> Clicks 'Mark as Done' -> Recorded in user_progress (ON CONFLICT DO NOTHING) -> Dashboard calculates (completed / total * 100%) and updates progress bar.")
+add_bullet(doc, "  - 4. 1-on-1 Mentorship Request: ", "Member selects Mentor -> Submits topic & details -> Inserted as 'pending' -> Mentor reviews inquiry -> Updates status to 'accepted' or 'completed'.")
+add_bullet(doc, "  - 5. Admin Role & Report Workflow: ", "Admin accesses admin.php -> Promotes/demotes user roles -> Publishes bootcamps/resources -> Generates official printable chapter audit report.")
 
 # END PAGE 4
 doc.add_page_break()
@@ -274,7 +294,7 @@ add_bullet(doc, "GitHub Repository: ", "https://github.com/momohosmankawusu-cmyk
 if os.path.exists("assets/qr_github.png") and os.path.exists("assets/qr_system.png"):
     table_qr = doc.add_table(rows=1, cols=2)
     table_qr.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_borders(table_qr, color="D1D5DB", sz="4")
+    set_table_borders(table_qr, color=BORDER_LIGHT, sz="4")
     cells = table_qr.rows[0].cells
     
     p1 = cells[0].paragraphs[0]
@@ -282,23 +302,23 @@ if os.path.exists("assets/qr_github.png") and os.path.exists("assets/qr_system.p
     p1.paragraph_format.space_after = Pt(2)
     r_lbl1 = p1.add_run("QR Code to GitHub Repository\n")
     set_run_font(r_lbl1, "Tahoma", 10, bold=True, color=COLOR_BLACK)
-    p1.add_run().add_picture("assets/qr_github.png", width=Inches(1.6))
+    p1.add_run().add_picture("assets/qr_github.png", width=Inches(1.5))
     
     p2 = cells[1].paragraphs[0]
     p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p2.paragraph_format.space_after = Pt(2)
     r_lbl2 = p2.add_run("QR Code to System (Localhost:8000)\n")
     set_run_font(r_lbl2, "Tahoma", 10, bold=True, color=COLOR_BLACK)
-    p2.add_run().add_picture("assets/qr_system.png", width=Inches(1.6))
+    p2.add_run().add_picture("assets/qr_system.png", width=Inches(1.5))
 
-doc.add_paragraph().paragraph_format.space_after = Pt(3)
+doc.add_paragraph().paragraph_format.space_after = Pt(2)
 
 # System Verification Screenshots (Homepage & Member Dashboard side-by-side)
 if os.path.exists("assets/screenshot_home.png") and os.path.exists("assets/screenshot_dashboard.png"):
     add_heading_2(doc, "System Verification Screenshots:")
     table_ss = doc.add_table(rows=1, cols=2)
     table_ss.alignment = WD_TABLE_ALIGNMENT.CENTER
-    set_table_borders(table_ss, color="D1D5DB", sz="4")
+    set_table_borders(table_ss, color=BORDER_LIGHT, sz="4")
     ss_cells = table_ss.rows[0].cells
     
     p_ss1 = ss_cells[0].paragraphs[0]
@@ -306,14 +326,14 @@ if os.path.exists("assets/screenshot_home.png") and os.path.exists("assets/scree
     p_ss1.paragraph_format.space_after = Pt(2)
     r_ss1 = p_ss1.add_run("Homepage Interface (index.php)\n")
     set_run_font(r_ss1, "Tahoma", 9, bold=True, color=COLOR_BLACK)
-    p_ss1.add_run().add_picture("assets/screenshot_home.png", width=Inches(2.8))
+    p_ss1.add_run().add_picture("assets/screenshot_home.png", width=Inches(2.7))
     
     p_ss2 = ss_cells[1].paragraphs[0]
     p_ss2.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_ss2.paragraph_format.space_after = Pt(2)
     r_ss2 = p_ss2.add_run("Member Dashboard (dashboard.php)\n")
     set_run_font(r_ss2, "Tahoma", 9, bold=True, color=COLOR_BLACK)
-    p_ss2.add_run().add_picture("assets/screenshot_dashboard.png", width=Inches(2.8))
+    p_ss2.add_run().add_picture("assets/screenshot_dashboard.png", width=Inches(2.7))
 
 doc.add_paragraph().paragraph_format.space_after = Pt(2)
 
@@ -321,7 +341,7 @@ doc.add_paragraph().paragraph_format.space_after = Pt(2)
 add_bullet(doc, "Pre-Configured Evaluation Accounts (Default Password: password123):", "")
 table_cred = doc.add_table(rows=1, cols=4)
 table_cred.alignment = WD_TABLE_ALIGNMENT.CENTER
-set_table_borders(table_cred, color="4B5563", sz="4")
+set_table_borders(table_cred, color=BORDER_DARK, sz="4")
 hdr_cred = table_cred.rows[0].cells
 for i, title in enumerate(["Role", "Username", "Email Address", "Key Capabilities"]):
     set_cell_shading(hdr_cred[i], SHD_LIGHT_GRAY)
@@ -348,7 +368,7 @@ for row_data in creds:
 add_heading_2(doc, "Assessment Criteria Self-Evaluation (Total: 100 Marks / 35% Module Weighting)")
 table_crit = doc.add_table(rows=1, cols=3)
 table_crit.alignment = WD_TABLE_ALIGNMENT.CENTER
-set_table_borders(table_crit, color="4B5563", sz="4")
+set_table_borders(table_crit, color=BORDER_DARK, sz="4")
 hdr_crit = table_crit.rows[0].cells
 for i, title in enumerate(["Criteria Module", "Max", "Implementation Status & Verification"]):
     set_cell_shading(hdr_crit[i], SHD_LIGHT_GRAY)
@@ -379,19 +399,24 @@ for row_data in crit_data:
         r = p.add_run(val)
         set_run_font(r, "Tahoma", 9, bold=(i==0), color=COLOR_BLACK)
 
-# Save document
-output_path = "Final_Project_Portfolio_DjangoSpark_SL.docx"
-alt_output_path = "Final_Project_Portfolio_DjangoSpark_SL_Official.docx"
+# Save document across candidate targets
+candidate_paths = [
+    "Final_Project_Portfolio_DjangoSpark_SL.docx",
+    "Final_Project_Portfolio_DjangoSpark_SL_Official.docx",
+    "DjangoSpark_SL_Final_Portfolio.docx"
+]
 
-saved_paths = []
-try:
-    doc.save(output_path)
-    saved_paths.append(output_path)
-    print(f"DOCUMENT_CREATED_SUCCESSFULLY: {output_path}")
-except PermissionError:
-    print(f"NOTICE: {output_path} is currently open in Microsoft Word.")
+saved_files = []
+for p in candidate_paths:
+    try:
+        doc.save(p)
+        saved_files.append(p)
+        print(f"DOCUMENT_SAVED_SUCCESSFULLY: {p}")
+    except PermissionError:
+        print(f"NOTICE: {p} is currently open in Word (skipping lock).")
 
-# Always also save official version so user can open it immediately even if original is locked in Word
-doc.save(alt_output_path)
-saved_paths.append(alt_output_path)
-print(f"DOCUMENT_CREATED_SUCCESSFULLY: {alt_output_path}")
+if not saved_files:
+    fallback = "DjangoSpark_SL_Portfolio_Updated.docx"
+    doc.save(fallback)
+    saved_files.append(fallback)
+    print(f"DOCUMENT_SAVED_SUCCESSFULLY: {fallback}")
