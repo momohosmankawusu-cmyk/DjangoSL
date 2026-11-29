@@ -8,3 +8,4 @@ uploads/avatars/avatar_*
 .DS_Store
 Thumbs.db
 *.log
+~$*
