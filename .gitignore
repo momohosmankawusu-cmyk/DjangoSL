@@ -1,0 +1,10 @@
+# Local SQLite runtime database
+data/*.db
+
+# Uploaded avatars (optional)
+uploads/avatars/avatar_*
+
+# System & IDE files
+.DS_Store
+Thumbs.db
+*.log

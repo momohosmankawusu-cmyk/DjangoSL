@@ -1,0 +1,55 @@
+<?php
+/**
+ * Database Configuration & Schema Migration
+ * Supports both PostgreSQL (pgAdmin) and Portable SQLite (zero configuration).
+ */
+
+// Choose database driver: 'pgsql' (PostgreSQL) or 'sqlite'
+define('DB_DRIVER', 'pgsql'); 
+
+// PostgreSQL Settings (for pgAdmin / PostgreSQL 17)
+define('PG_HOST', '127.0.0.1');
+define('PG_PORT', '5432');
+define('PG_NAME', 'Django_Spark_SL');
+define('PG_USER', 'postgres');
+define('PG_PASS', 'kai12345');
+
+// SQLite Path (Fallback or standalone)
+define('DB_PATH', __DIR__ . '/../data/users.db');
+
+function getDB(): PDO {
+    static $pdo = null;
+    if ($pdo !== null) {
+        return $pdo;
+    }
+
+    if (DB_DRIVER === 'pgsql') {
+        try {
+            $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s', PG_HOST, PG_PORT, PG_NAME);
+            $pdo = new PDO($dsn, PG_USER, PG_PASS);
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+            return $pdo;
+        } catch (PDOException $e) {
+            // Fallback to SQLite if PostgreSQL server is unreachable
+            error_log('PostgreSQL connection failed, falling back to SQLite: ' . $e->getMessage());
+        }
+    }
+
+    // Default: Portable SQLite Engine
+    $dir = dirname(DB_PATH);
+    if (!is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+
+    $uploadsDir = __DIR__ . '/../uploads/avatars';
+    if (!is_dir($uploadsDir)) {
+        mkdir($uploadsDir, 0755, true);
+    }
+
+    $pdo = new PDO('sqlite:' . DB_PATH);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
+    return $pdo;
+}
