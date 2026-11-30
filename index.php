@@ -14,7 +14,47 @@ $db = getDB();
 $previewEvents = $db->query('SELECT * FROM events ORDER BY event_date ASC LIMIT 3')->fetchAll();
 
 // Fetch 3 featured community projects
-$featuredProjects = $db->query('SELECT p.*, u.full_name, u.username FROM projects p LEFT JOIN users u ON p.created_by = u.id ORDER BY p.id DESC LIMIT 3')->fetchAll();
+$featuredProjects = [];
+try {
+    $featuredProjects = $db->query('SELECT p.*, u.full_name, u.username FROM projects p LEFT JOIN users u ON p.created_by = u.id ORDER BY p.id DESC LIMIT 3')->fetchAll();
+} catch (Exception $e) {
+    // Graceful auto-creation if table doesn't exist
+    try {
+        $isPg = ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'pgsql');
+        if ($isPg) {
+            $db->exec("
+                CREATE TABLE IF NOT EXISTS projects (
+                    id          SERIAL PRIMARY KEY,
+                    title       VARCHAR(180) NOT NULL,
+                    description TEXT         NOT NULL,
+                    category    VARCHAR(60)  NOT NULL DEFAULT 'Web Development',
+                    repo_url    VARCHAR(255) DEFAULT '',
+                    demo_url    VARCHAR(255) DEFAULT '',
+                    status      VARCHAR(20)  NOT NULL DEFAULT 'active',
+                    created_by  INTEGER      DEFAULT NULL,
+                    created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+                );
+            ");
+        } else {
+            $db->exec("
+                CREATE TABLE IF NOT EXISTS projects (
+                    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title       TEXT NOT NULL,
+                    description TEXT NOT NULL,
+                    category    TEXT NOT NULL DEFAULT 'Web Development',
+                    repo_url    TEXT DEFAULT '',
+                    demo_url    TEXT DEFAULT '',
+                    status      TEXT NOT NULL DEFAULT 'active',
+                    created_by  INTEGER DEFAULT NULL,
+                    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+                );
+            ");
+        }
+        $featuredProjects = $db->query('SELECT p.*, u.full_name, u.username FROM projects p LEFT JOIN users u ON p.created_by = u.id ORDER BY p.id DESC LIMIT 3')->fetchAll();
+    } catch (Exception $ex) {
+        $featuredProjects = [];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
