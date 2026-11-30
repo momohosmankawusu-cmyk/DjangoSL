@@ -230,6 +230,14 @@ add_heading_2(doc, "2. Database / ERD (Entity-Relationship Model)")
 add_bullet(doc, "Relational Schema Design: ", "The database is normalized to Third Normal Form (3NF) across 8 core relational entities, maintaining foreign key integrity and cascade constraints:")
 add_bullet(doc, "  - Entity Relationships: ", "users(1) ── (N) event_registrations (N) ── (1) events [Many-to-Many RSVP pairing]; users(1) ── (N) user_progress (N) ── (1) resources [Many-to-Many progress tracker]; users(1) ── (N) forum_topics (1) ── (N) forum_replies [Hierarchical discussion threads]; users(1) ── (N) mentorship_requests [Pairing member_id and mentor_id].")
 
+# Visual ERD Diagram Figure
+if os.path.exists("assets/erd_diagram.png"):
+    p_erd = doc.add_paragraph()
+    p_erd.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_erd.paragraph_format.space_before = Pt(2)
+    p_erd.paragraph_format.space_after = Pt(2)
+    p_erd.add_run().add_picture("assets/erd_diagram.png", width=Inches(6.2))
+
 # Database Schema Summary Table
 table_db = doc.add_table(rows=1, cols=3)
 table_db.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -273,6 +281,15 @@ add_bullet(doc, "  - System Administrator: ", "Full Member Routes + Administrati
 # SUB-SECTION 4: MAIN WORKFLOWS
 add_heading_2(doc, "4. Main Workflows")
 add_bullet(doc, "Core Operational Workflows: ", "The platform automates five key end-to-end workflows:")
+
+# Visual Workflow Diagram Figure
+if os.path.exists("assets/workflow_diagram.png"):
+    p_wf = doc.add_paragraph()
+    p_wf.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_wf.paragraph_format.space_before = Pt(2)
+    p_wf.paragraph_format.space_after = Pt(2)
+    p_wf.add_run().add_picture("assets/workflow_diagram.png", width=Inches(6.2))
+
 add_bullet(doc, "  - 1. User Registration & Auth: ", "User inputs data -> Client/Server validation -> Password hashed via Bcrypt -> Inserted into users -> Redirects to login.php. On login, credentials verified, session regenerated (session_regenerate_id(true)), and user routed to Dashboard/Admin.")
 add_bullet(doc, "  - 2. Event RSVP & Capacity: ", "Member views workshop -> System checks seat capacity (COUNT < capacity) -> Member clicks RSVP -> Inserted into event_registrations -> Remaining capacity decrement dynamically reflected.")
 add_bullet(doc, "  - 3. Self-Paced Learning Progress: ", "Member reads module -> Clicks 'Mark as Done' -> Recorded in user_progress (ON CONFLICT DO NOTHING) -> Dashboard calculates (completed / total * 100%) and updates progress bar.")
