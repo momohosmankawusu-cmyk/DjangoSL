@@ -23,6 +23,28 @@ function getDB(): PDO {
         return $pdo;
     }
 
+    // 1. Cloud Deployment (Render.com / Railway / Heroku DATABASE_URL support)
+    $dbUrl = getenv('DATABASE_URL');
+    if (!empty($dbUrl)) {
+        try {
+            $parsed = parse_url($dbUrl);
+            $host   = $parsed['host'] ?? '127.0.0.1';
+            $port   = $parsed['port'] ?? 5432;
+            $dbName = ltrim($parsed['path'] ?? 'Django_Spark_SL', '/');
+            $user   = $parsed['user'] ?? 'postgres';
+            $pass   = $parsed['pass'] ?? '';
+
+            $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s;sslmode=prefer', $host, $port, $dbName);
+            $pdo = new PDO($dsn, $user, $pass);
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+            return $pdo;
+        } catch (PDOException $e) {
+            error_log('Cloud DATABASE_URL connection failed: ' . $e->getMessage());
+        }
+    }
+
+    // 2. Standard Local PostgreSQL Engine
     if (DB_DRIVER === 'pgsql') {
         try {
             $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s', PG_HOST, PG_PORT, PG_NAME);
