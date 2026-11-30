@@ -10,3 +10,4 @@ uploads/avatars/avatar_*
 Thumbs.db
 *.log
 ~$*
+.vscode/
