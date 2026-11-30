@@ -115,6 +115,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_resource'])) {
     exit;
 }
 
+// 7. Delete Showcase Project (Admin Action)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_project_admin'])) {
+    $projId = (int) ($_POST['project_id'] ?? 0);
+    if ($projId > 0) {
+        $stmt = $db->prepare('DELETE FROM projects WHERE id = ?');
+        $stmt->execute([$projId]);
+        flashMessage('success', 'Project removed from showcase.');
+    }
+    header('Location: admin.php#tab-projects');
+    exit;
+}
+
 // ── Analytics & Metric Queries ──────────────────────────────────────────────
 $totalUsers       = (int) $db->query('SELECT COUNT(*) FROM users')->fetchColumn();
 $totalMembers     = (int) $db->query("SELECT COUNT(*) FROM users WHERE role = 'member'")->fetchColumn();
@@ -130,11 +142,13 @@ $totalCompletions = (int) $db->query('SELECT COUNT(*) FROM user_progress')->fetc
 $totalTopics      = (int) $db->query('SELECT COUNT(*) FROM forum_topics')->fetchColumn();
 $totalReplies     = (int) $db->query('SELECT COUNT(*) FROM forum_replies')->fetchColumn();
 $totalMentorships = (int) $db->query('SELECT COUNT(*) FROM mentorship_requests')->fetchColumn();
+$totalProjects    = (int) $db->query('SELECT COUNT(*) FROM projects')->fetchColumn();
 
 // Fetch Data for Tables
 $usersList = $db->query('SELECT * FROM users ORDER BY created_at DESC')->fetchAll();
 $eventsList = $db->query("SELECT e.*, (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.id AND r.status = 'registered') as attendees FROM events e ORDER BY e.event_date ASC")->fetchAll();
 $resourcesList = $db->query('SELECT r.*, (SELECT COUNT(*) FROM user_progress p WHERE p.resource_id = r.id) as completion_count FROM resources r ORDER BY r.id DESC')->fetchAll();
+$projectsList = $db->query('SELECT p.*, u.full_name, u.username FROM projects p LEFT JOIN users u ON p.created_by = u.id ORDER BY p.id DESC')->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -259,6 +273,7 @@ $resourcesList = $db->query('SELECT r.*, (SELECT COUNT(*) FROM user_progress p W
             <a href="#tab-users" class="active">👥 User Management (<?= $totalUsers ?>)</a>
             <a href="#tab-events">📅 Events & Workshops (<?= $totalEvents ?>)</a>
             <a href="#tab-resources">📚 Learning Resources (<?= $totalResources ?>)</a>
+            <a href="#tab-projects">💻 Showcase Projects (<?= $totalProjects ?>)</a>
             <a href="#tab-report">📊 Printable Engagement Report</a>
         </div>
 
@@ -517,7 +532,70 @@ $resourcesList = $db->query('SELECT r.*, (SELECT COUNT(*) FROM user_progress p W
             </div>
         </section>
 
-        <!-- 4. PRINTABLE REPORT SUMMARY -->
+        <!-- 4. SHOWCASE PROJECTS MANAGEMENT -->
+        <section id="tab-projects" class="card" style="margin-bottom: 36px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 8px;">
+                <h2 style="font-size: 18px; color: #fff;">💻 Community Showcase & Portfolio Management</h2>
+                <a href="projects.php" target="_blank" class="btn btn-outline" style="width: auto; padding: 6px 14px; font-size: 12px;">
+                    View Live Showcase ↗
+                </a>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="custom-table" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left; color: #c4b5d8;">
+                            <th style="padding: 10px;">Project Title</th>
+                            <th style="padding: 10px;">Category</th>
+                            <th style="padding: 10px;">Status</th>
+                            <th style="padding: 10px;">Author</th>
+                            <th style="padding: 10px;">Repository</th>
+                            <th style="padding: 10px; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($projectsList as $proj): ?>
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td style="padding: 10px;">
+                                    <strong style="color: #fff;"><?= htmlspecialchars($proj['title']) ?></strong>
+                                </td>
+                                <td style="padding: 10px;">
+                                    <span class="badge" style="background: rgba(233,30,140,0.15); color: #f472b6;">
+                                        <?= htmlspecialchars($proj['category']) ?>
+                                    </span>
+                                </td>
+                                <td style="padding: 10px;">
+                                    <span style="font-size: 12px; color: <?= $proj['status'] === 'active' ? '#34d399' : '#c084fc' ?>; font-weight: 600;">
+                                        ● <?= ucfirst(htmlspecialchars($proj['status'])) ?>
+                                    </span>
+                                </td>
+                                <td style="padding: 10px; color: #cbd5e1;">
+                                    <?= htmlspecialchars($proj['full_name'] ?: $proj['username'] ?: 'Member') ?>
+                                </td>
+                                <td style="padding: 10px;">
+                                    <?php if (!empty($proj['repo_url'])): ?>
+                                        <a href="<?= htmlspecialchars($proj['repo_url']) ?>" target="_blank" style="color: #a78bfa; text-decoration: none; font-size: 12px;">GitHub ↗</a>
+                                    <?php else: ?>
+                                        <span style="color: #64748b; font-size: 12px;">None</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td style="padding: 10px; text-align: right;">
+                                    <form action="admin.php" method="POST" style="display: inline;" onsubmit="return confirm('Remove this project from the showcase?');">
+                                        <input type="hidden" name="delete_project_admin" value="1">
+                                        <input type="hidden" name="project_id" value="<?= $proj['id'] ?>">
+                                        <button type="submit" class="btn btn-outline" style="border-color: #ef4444; color: #f87171; padding: 4px 10px; font-size: 12px; width: auto;">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. PRINTABLE REPORT SUMMARY -->
         <section id="tab-report" class="card" style="border-top: 4px solid #f59e0b;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                 <div>
@@ -535,6 +613,7 @@ $resourcesList = $db->query('SELECT r.*, (SELECT COUNT(*) FROM user_progress p W
                 <p><strong>Total Community Members Enrolled:</strong> <?= $totalUsers ?> accounts (<?= $totalMembers ?> active learners, <?= $totalMentors ?> tech mentors)</p>
                 <p><strong>Workshop Participation:</strong> <?= $totalRSVPs ?> total registrations across <?= $totalEvents ?> organized events</p>
                 <p><strong>Curriculum Progress:</strong> <?= $totalCompletions ?> modules finished across <?= $totalResources ?> resources</p>
+                <p><strong>Showcase Portfolios:</strong> <?= $totalProjects ?> member & learning projects published in the community showcase</p>
                 <p><strong>Peer Collaboration:</strong> <?= $totalTopics ?> forum threads with <?= $totalReplies ?> responses and <?= $totalMentorships ?> mentorship pairings</p>
                 <p style="margin-top: 12px; font-size: 12px; color: #94a3b8;">Report generated on <?= date('Y-m-d H:i:s') ?> UTC.</p>
             </div>

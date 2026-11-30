@@ -12,6 +12,9 @@ $db = getDB();
 
 // Fetch 3 upcoming events for the homepage preview
 $previewEvents = $db->query('SELECT * FROM events ORDER BY event_date ASC LIMIT 3')->fetchAll();
+
+// Fetch 3 featured community projects
+$featuredProjects = $db->query('SELECT p.*, u.full_name, u.username FROM projects p LEFT JOIN users u ON p.created_by = u.id ORDER BY p.id DESC LIMIT 3')->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -205,6 +208,51 @@ $previewEvents = $db->query('SELECT * FROM events ORDER BY event_date ASC LIMIT 
 
         <div style="text-align: center; margin-top: 36px;">
             <a href="events.php" class="btn btn-primary" style="width: auto; padding: 12px 32px;">View All Events & Workshops →</a>
+        </div>
+    </section>
+
+    <!-- Community Projects Showcase Preview -->
+    <section class="section-wrap">
+        <div class="section-header">
+            <span class="badge" style="background: rgba(139,92,246,0.15); color: #c084fc; border: 1px solid rgba(139,92,246,0.3); padding: 4px 14px; font-size: 12px; text-transform: uppercase;">Member Portfolios</span>
+            <h2 style="margin-top: 10px;">Featured Community Projects</h2>
+            <p>Explore software, open-source repositories, and web applications built by Django Girls SL students and mentors.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+            <?php foreach ($featuredProjects as $proj): ?>
+                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #8b5cf6;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <span class="badge" style="background: rgba(233,30,140,0.15); color: #f472b6; border-color: rgba(233,30,140,0.3);">
+                                <?= htmlspecialchars($proj['category']) ?>
+                            </span>
+                            <span style="font-size: 11px; color: #34d399; font-weight: 600; text-transform: uppercase;">
+                                ● <?= htmlspecialchars($proj['status']) ?>
+                            </span>
+                        </div>
+                        <h3 style="font-size: 18px; margin-bottom: 8px; color: #fff;"><?= htmlspecialchars($proj['title']) ?></h3>
+                        <p style="font-size: 14px; color: #cbd5e1; line-height: 1.6; margin-bottom: 16px;">
+                            <?= htmlspecialchars(mb_strimwidth($proj['description'], 0, 110, '...')) ?>
+                        </p>
+                    </div>
+                    <div style="padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 12px; color: #94a3b8;">By <?= htmlspecialchars($proj['full_name'] ?: $proj['username'] ?: 'Member') ?></span>
+                        <div style="display: flex; gap: 8px;">
+                            <?php if (!empty($proj['repo_url'])): ?>
+                                <a href="<?= htmlspecialchars($proj['repo_url']) ?>" target="_blank" class="btn btn-outline" style="width: auto; padding: 4px 10px; font-size: 11px;">Repo</a>
+                            <?php endif; ?>
+                            <a href="projects.php" class="btn btn-primary" style="width: auto; padding: 4px 10px; font-size: 11px;">Explore</a>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <div style="text-align: center; margin-top: 36px;">
+            <a href="projects.php" class="btn btn-secondary" style="width: auto; padding: 12px 32px; border-radius: 50px;">
+                Explore All Community Projects →
+            </a>
         </div>
     </section>
 

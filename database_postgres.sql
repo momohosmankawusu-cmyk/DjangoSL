@@ -5,6 +5,7 @@
 -- ============================================================
 
 -- Drop existing tables if re-importing
+DROP TABLE IF EXISTS projects CASCADE;
 DROP TABLE IF EXISTS mentorship_requests CASCADE;
 DROP TABLE IF EXISTS forum_replies CASCADE;
 DROP TABLE IF EXISTS forum_topics CASCADE;
@@ -105,6 +106,19 @@ CREATE TABLE mentorship_requests (
     created_at TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 9. Member & Learning Projects Showcase Table (Portfolio)
+CREATE TABLE projects (
+    id          SERIAL PRIMARY KEY,
+    title       VARCHAR(180) NOT NULL,
+    description TEXT         NOT NULL,
+    category    VARCHAR(60)  NOT NULL DEFAULT 'Web Development',
+    repo_url    VARCHAR(255) DEFAULT '',
+    demo_url    VARCHAR(255) DEFAULT '',
+    status      VARCHAR(20)  NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'archived')),
+    created_by  INTEGER      DEFAULT NULL REFERENCES users(id) ON DELETE SET NULL,
+    created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ============================================================
 -- Initial Seed Data (Default Password for all: password123)
 -- ============================================================
@@ -149,3 +163,9 @@ INSERT INTO forum_replies (topic_id, user_id, content) VALUES
 
 INSERT INTO mentorship_requests (member_id, mentor_id, topic, message, status) VALUES
 (4, 2, 'Guidance on Django Models and Database Relationships', 'Hello Mentor Aminata, I would love 30 minutes of guidance on database relationships.', 'accepted');
+
+INSERT INTO projects (title, description, category, repo_url, demo_url, status, created_by) VALUES
+('Personal Portfolio Starter', 'A clean, responsive starter template for members to publish their first web development portfolio.', 'HTML/CSS', 'https://github.com/momohosmankawusu-cmyk/DjangoSL', 'http://localhost:8000', 'active', 1),
+('Beginner Blog App Guide', 'Step-by-step sample project demonstrating Django models, forms, templates, and database storage.', 'Python / Django', 'https://github.com/example/beginner-blog', '', 'completed', 2),
+('Student Attendance & Grade Tracker', 'PHP and PostgreSQL portal for university students to log lecture attendance and compute GPAs.', 'PHP & SQL', 'https://github.com/example/attendance-tracker', '', 'active', 3),
+('Django Girls SL Community Portal', 'Official full-stack community management system with event RSVPs, mentorship, and learning trackers.', 'Full Stack', 'https://github.com/momohosmankawusu-cmyk/DjangoSL', 'http://localhost:8000', 'active', 1);

@@ -209,6 +209,7 @@ add_bullet(doc, "6. Events & Workshop Management (events.php): ", "Displays cate
 add_bullet(doc, "7. Learning Resources Library (resources.php): ", "Curated self-paced learning modules covering Python Fundamentals, Django Web Framework, Frontend Engineering, and Git/DevOps. Integrates an interactive 'Mark as Done' tracking system that updates the member's progress.")
 add_bullet(doc, "8. Community Interaction & Mentorship Hub (community.php, topic.php, mentorship.php): ", "Discussion forum supporting categorized topics, view counters, and reply threads. Coupled with a dedicated one-on-one mentorship matching module where members submit structured requests and mentors accept or conclude engagements.")
 add_bullet(doc, "9. Administrative Control Panel (admin.php): ", "Protected administrative portal providing live system analytics (user counts, RSVPs, completion rates), user account role management (promote/demote/delete), event creation, resource publishing, and printable official engagement reports.")
+add_bullet(doc, "10. Member Projects & Portfolio Showcase (projects.php): ", "Community showcase enabling members and students to publish real-world web applications and code repositories. Features status filtering (Active, Completed, Archived), category search, direct GitHub repository and live demo links, and project submission.")
 
 # END PAGE 3
 doc.add_page_break()
@@ -227,8 +228,8 @@ add_bullet(doc, "  - Data Persistence Tier (Database Layer): ", "Leverages PHP D
 
 # SUB-SECTION 2: DATABASE / ERD
 add_heading_2(doc, "2. Database / ERD (Entity-Relationship Model)")
-add_bullet(doc, "Relational Schema Design: ", "The database is normalized to Third Normal Form (3NF) across 8 core relational entities, maintaining foreign key integrity and cascade constraints:")
-add_bullet(doc, "  - Entity Relationships: ", "users(1) ── (N) event_registrations (N) ── (1) events [Many-to-Many RSVP pairing]; users(1) ── (N) user_progress (N) ── (1) resources [Many-to-Many progress tracker]; users(1) ── (N) forum_topics (1) ── (N) forum_replies [Hierarchical discussion threads]; users(1) ── (N) mentorship_requests [Pairing member_id and mentor_id].")
+add_bullet(doc, "Relational Schema Design: ", "The database is normalized to Third Normal Form (3NF) across 9 core relational entities, maintaining foreign key integrity and cascade constraints:")
+add_bullet(doc, "  - Entity Relationships: ", "users(1) ── (N) event_registrations (N) ── (1) events [Many-to-Many RSVP pairing]; users(1) ── (N) user_progress (N) ── (1) resources [Many-to-Many progress tracker]; users(1) ── (N) projects [1-to-Many portfolio showcase]; users(1) ── (N) forum_topics (1) ── (N) forum_replies [Hierarchical discussion threads]; users(1) ── (N) mentorship_requests [Pairing member_id and mentor_id].")
 
 # Visual ERD Diagram Figure
 if os.path.exists("assets/erd_diagram.png"):
@@ -256,6 +257,7 @@ db_schema = [
     ("event_registrations", "id, event_id, user_id, status, registered_at", "Many-to-Many RSVP relation linking users(id) and events(id). Unique constraint per user/event."),
     ("resources", "id, title, description, category, resource_type, link_url, difficulty, created_at", "Curated learning modules, guides, and video tutorials."),
     ("user_progress", "id, user_id, resource_id, completed_at", "Many-to-Many curriculum progress linking users(id) and resources(id). Drives completion percentage."),
+    ("projects", "id, title, description, category, repo_url, demo_url, status, created_by, created_at", "Member and learning projects showcase; created_by links to users(id)."),
     ("forum_topics", "id, user_id, title, category, content, views, created_at", "Community discussion threads; user_id links to users(id)."),
     ("forum_replies", "id, topic_id, user_id, content, created_at", "Thread responses linking topic_id to forum_topics(id) and user_id to users(id)."),
     ("mentorship_requests", "id, member_id, mentor_id, topic, message, status, created_at", "1-on-1 mentorship pairings linking member_id and mentor_id to users(id).")
@@ -273,14 +275,14 @@ for row_data in db_schema:
 # SUB-SECTION 3: NAVIGATION STRUCTURE
 add_heading_2(doc, "3. Navigation Structure")
 add_bullet(doc, "Role-Based Navigation Flow: ", "The platform enforces dynamic, state-aware navigation structured by user privileges:")
-add_bullet(doc, "  - Public (Guest): ", "Home (index.php) -> Events (events.php) -> Resources (resources.php) -> Community (community.php) -> Sign Up (signup.php) / Login (login.php).")
-add_bullet(doc, "  - Authenticated Member: ", "Dashboard (dashboard.php) -> My Events / RSVP -> Learning Progress -> Community & Forum -> 1-on-1 Mentorship (mentorship.php) -> Profile & Avatar Upload (profile.php) -> Logout.")
-add_bullet(doc, "  - Technical Mentor: ", "Full Member Routes + Mentorship Inquiries Queue (Accept/Decline/Conclude mentorship pairings).")
-add_bullet(doc, "  - System Administrator: ", "Full Member Routes + Administrative Control Panel (admin.php): User Role Management, Event Publishing, Resource Management, Printable Audit Reports.")
+add_bullet(doc, "  - Public (Guest): ", "Home (index.php) -> Events (events.php) -> Resources (resources.php) -> Projects (projects.php) -> Community (community.php) -> Sign Up (signup.php) / Login (login.php).")
+add_bullet(doc, "  - Authenticated Member: ", "Dashboard (dashboard.php) -> My Events / RSVP -> Learning Progress -> Projects Showcase & Submission (projects.php) -> Community & Forum -> 1-on-1 Mentorship (mentorship.php) -> Profile (profile.php) -> Logout.")
+add_bullet(doc, "  - Technical Mentor: ", "Full Member Routes + Mentorship Inquiries Queue (Accept/Decline/Conclude pairings).")
+add_bullet(doc, "  - System Administrator: ", "Full Member Routes + Administrative Control Panel (admin.php): User Role Management, Event Publishing, Resource Management, Showcase Project Management, Printable Audit Reports.")
 
 # SUB-SECTION 4: MAIN WORKFLOWS
 add_heading_2(doc, "4. Main Workflows")
-add_bullet(doc, "Core Operational Workflows: ", "The platform automates five key end-to-end workflows:")
+add_bullet(doc, "Core Operational Workflows: ", "The platform automates six key end-to-end workflows:")
 
 # Visual Workflow Diagram Figure
 if os.path.exists("assets/workflow_diagram.png"):
@@ -293,8 +295,9 @@ if os.path.exists("assets/workflow_diagram.png"):
 add_bullet(doc, "  - 1. User Registration & Auth: ", "User inputs data -> Client/Server validation -> Password hashed via Bcrypt -> Inserted into users -> Redirects to login.php. On login, credentials verified, session regenerated (session_regenerate_id(true)), and user routed to Dashboard/Admin.")
 add_bullet(doc, "  - 2. Event RSVP & Capacity: ", "Member views workshop -> System checks seat capacity (COUNT < capacity) -> Member clicks RSVP -> Inserted into event_registrations -> Remaining capacity decrement dynamically reflected.")
 add_bullet(doc, "  - 3. Self-Paced Learning Progress: ", "Member reads module -> Clicks 'Mark as Done' -> Recorded in user_progress (ON CONFLICT DO NOTHING) -> Dashboard calculates (completed / total * 100%) and updates progress bar.")
-add_bullet(doc, "  - 4. 1-on-1 Mentorship Request: ", "Member selects Mentor -> Submits topic & details -> Inserted as 'pending' -> Mentor reviews inquiry -> Updates status to 'accepted' or 'completed'.")
-add_bullet(doc, "  - 5. Admin Role & Report Workflow: ", "Admin accesses admin.php -> Promotes/demotes user roles -> Publishes bootcamps/resources -> Generates official printable chapter audit report.")
+add_bullet(doc, "  - 4. Project Showcase & Portfolio: ", "Member submits real-world project (title, category, repo URL, demo URL, description) -> Inserted into projects -> Published on showcase with GitHub & Demo buttons -> Filtered by category and status.")
+add_bullet(doc, "  - 5. 1-on-1 Mentorship Request: ", "Member selects Mentor -> Submits topic & details -> Inserted as 'pending' -> Mentor reviews inquiry -> Updates status to 'accepted' or 'completed'.")
+add_bullet(doc, "  - 6. Admin Role & Report Workflow: ", "Admin accesses admin.php -> Promotes/demotes user roles -> Publishes bootcamps/resources -> Manages project showcases -> Generates official printable chapter audit report.")
 
 # END PAGE 4
 doc.add_page_break()
@@ -330,10 +333,10 @@ if os.path.exists("assets/qr_github.png") and os.path.exists("assets/qr_system.p
 
 doc.add_paragraph().paragraph_format.space_after = Pt(2)
 
-# System Verification Screenshots (Homepage & Member Dashboard side-by-side)
+# System Verification Screenshots (Homepage & Member Dashboard & Projects Showcase)
 if os.path.exists("assets/screenshot_home.png") and os.path.exists("assets/screenshot_dashboard.png"):
     add_heading_2(doc, "System Verification Screenshots:")
-    table_ss = doc.add_table(rows=1, cols=2)
+    table_ss = doc.add_table(rows=1, cols=3)
     table_ss.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(table_ss, color=BORDER_LIGHT, sz="4")
     ss_cells = table_ss.rows[0].cells
@@ -341,16 +344,26 @@ if os.path.exists("assets/screenshot_home.png") and os.path.exists("assets/scree
     p_ss1 = ss_cells[0].paragraphs[0]
     p_ss1.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_ss1.paragraph_format.space_after = Pt(2)
-    r_ss1 = p_ss1.add_run("Homepage Interface (index.php)\n")
-    set_run_font(r_ss1, "Tahoma", 9, bold=True, color=COLOR_BLACK)
-    p_ss1.add_run().add_picture("assets/screenshot_home.png", width=Inches(2.7))
+    r_ss1 = p_ss1.add_run("Homepage (index.php)\n")
+    set_run_font(r_ss1, "Tahoma", 8, bold=True, color=COLOR_BLACK)
+    p_ss1.add_run().add_picture("assets/screenshot_home.png", width=Inches(1.9))
     
     p_ss2 = ss_cells[1].paragraphs[0]
     p_ss2.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_ss2.paragraph_format.space_after = Pt(2)
-    r_ss2 = p_ss2.add_run("Member Dashboard (dashboard.php)\n")
-    set_run_font(r_ss2, "Tahoma", 9, bold=True, color=COLOR_BLACK)
-    p_ss2.add_run().add_picture("assets/screenshot_dashboard.png", width=Inches(2.7))
+    r_ss2 = p_ss2.add_run("Dashboard (dashboard.php)\n")
+    set_run_font(r_ss2, "Tahoma", 8, bold=True, color=COLOR_BLACK)
+    p_ss2.add_run().add_picture("assets/screenshot_dashboard.png", width=Inches(1.9))
+
+    p_ss3 = ss_cells[2].paragraphs[0]
+    p_ss3.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_ss3.paragraph_format.space_after = Pt(2)
+    r_ss3 = p_ss3.add_run("Projects (projects.php)\n")
+    set_run_font(r_ss3, "Tahoma", 8, bold=True, color=COLOR_BLACK)
+    if os.path.exists("assets/screenshot_projects.png"):
+        p_ss3.add_run().add_picture("assets/screenshot_projects.png", width=Inches(1.9))
+    elif os.path.exists("assets/screenshot_admin.png"):
+        p_ss3.add_run().add_picture("assets/screenshot_admin.png", width=Inches(1.9))
 
 doc.add_paragraph().paragraph_format.space_after = Pt(2)
 

@@ -27,6 +27,7 @@ require_once __DIR__ . '/../config/session.php';
         <a href="index.php">Home</a>
         <a href="events.php">Events</a>
         <a href="resources.php">Resources</a>
+        <a href="projects.php">Projects</a>
         <a href="community.php">Community</a>
         <a href="members.php">Members</a>
 

@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: djangospark_web
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    environment:
+      - DB_DRIVER=pgsql
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=Django_Spark_SL
+      - DB_USER=postgres
+      - DB_PASS=kai12345
+    volumes:
+      - .:/var/www/html
+      - ./uploads/avatars:/var/www/html/uploads/avatars
+      - ./data:/var/www/html/data
+    depends_on:
+      - db
+
+  db:
+    image: postgres:17-alpine
+    container_name: djangospark_postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=Django_Spark_SL
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=kai12345
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database_postgres.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  pgdata:

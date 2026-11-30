@@ -1,5 +1,6 @@
 # Local SQLite runtime database
 data/*.db
+data/sessions/
 
 # Uploaded avatars (optional)
 uploads/avatars/avatar_*

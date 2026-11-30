@@ -28,6 +28,7 @@ if (!defined('STUDENT_FIRST')) {
                     <li><a href="index.php" style="color: #cbd5e1; text-decoration: none;">Home & Mission</a></li>
                     <li><a href="events.php" style="color: #cbd5e1; text-decoration: none;">Workshops & RSVP</a></li>
                     <li><a href="resources.php" style="color: #cbd5e1; text-decoration: none;">Tutorials & Progress</a></li>
+                    <li><a href="projects.php" style="color: #cbd5e1; text-decoration: none;">Projects & Portfolio</a></li>
                     <li><a href="community.php" style="color: #cbd5e1; text-decoration: none;">Discussion Forum</a></li>
                     <li><a href="mentorship.php" style="color: #cbd5e1; text-decoration: none;">1-on-1 Mentorship</a></li>
                 </ul>

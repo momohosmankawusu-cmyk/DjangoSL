@@ -48,6 +48,11 @@ $myMentorships = $stmtMentor->fetchAll();
 
 // 4. Recent Community Topics
 $recentTopics = $db->query('SELECT t.*, u.full_name, (SELECT COUNT(*) FROM forum_replies r WHERE r.topic_id = t.id) AS reply_count FROM forum_topics t JOIN users u ON t.user_id = u.id ORDER BY t.created_at DESC LIMIT 4')->fetchAll();
+
+// 5. User's Submitted Projects
+$stmtMyProjects = $db->prepare('SELECT COUNT(*) FROM projects WHERE created_by = ?');
+$stmtMyProjects->execute([$userId]);
+$myProjectCount = (int)$stmtMyProjects->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -122,6 +127,13 @@ $recentTopics = $db->query('SELECT t.*, u.full_name, (SELECT COUNT(*) FROM forum
                 <div class="stat-label">Membership Status</div>
                 <div class="stat-value"><span class="badge" style="background: rgba(16,185,129,0.2); color: #34d399;">Active</span></div>
                 <div style="font-size: 12px; color: #c4b5d8; margin-top: 4px;"><?= $memberDays ?> days in community</div>
+            </div>
+
+            <div class="stat-card" style="border-top: 3px solid #8b5cf6;">
+                <div class="stat-icon">💻</div>
+                <div class="stat-label">Showcase Projects</div>
+                <div class="stat-value"><?= $myProjectCount ?></div>
+                <div style="font-size: 12px; margin-top: 4px;"><a href="projects.php" style="color: #f472b6; text-decoration: none; font-weight: 600;">View Showcase →</a></div>
             </div>
         </section>
 
